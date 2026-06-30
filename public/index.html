@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peppino's Pizza</title>
+    <link rel="stylesheet" href="index.css">
+
+</head>
+
+<body>
+    <header>
+        <h1>Peppino's Pizza</h1>
+        <nav>
+            <ul>
+                <li><a href="#">Início</a></li>
+                <li><a href="#">Cardápio</a></li>
+                <li><a href="#">Sobre</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h2>Bem-vindo à Peppino's Pizza!</h2>
+            <img src="Peppino_Spaghetti.webp" alt="Imagem de uma pizza deliciosa">
+            <p>A melhor pizza da cidade!</p>
+            <h2>Nosso Cardápio</h2>
+            <ul>
+                <li>Pepperoni</li>
+                <li>Marguerita</li>
+                <li>Calabresa</li>
+                <li>Mussarela</li>
+                <li>Frango com Catupiry</li>
+                <li>Portuguesa</li>
+                <li>Quatro Queijos</li>
+                <li>Napolitana</li>
+                <li>Cogumelo</li>
+                <li>Abacaxi</li>
+            </ul>
+            <h2>Fale com nosso chef Gustavo e garanta já o seu pedido!</h2>
+            <img src="Gustavo.webp" alt="Gustavo, o chef da Peppino's Pizza">
+            <label for="inputMensagem">Mande sua mensagem: </label>
+            <input type="text" id="inputMensagem" placeholder="Ex: gustavo, situacao, pepperoni, marguerita...">
+
+            <button onclick="enviarMensagem()">Enviar</button>
+
+          <div id="resultadoMensagem" class="resultado">...</div>
+
+        </section>
+    </main>
+
+    <aside>
+        <h2>Sobre Nós</h2>
+        <p>Peppino's Pizza é uma pizzaria tradicional, oferecendo pizzas
+         deliciosas e um ambiente acolhedor para nossos clientes. Seu dono, Peppino Spaghetti, é um chef italiano experiente que se dedica a criar sabores únicos e ingredientes de qualidade.</p>
+        <p>Fundada em 1995, a Peppino's Pizza tem se destacado pela qualidade dos seus ingredientes e pelo atendimento excepcional por parte de Peppino e seu fiel escudeiro Gustavo (os únicos dois funcionários da pizzaria).</p>
+        <p>Além de uma pizza de excelente qualidade acompanhada de uma entrega rápida e eficiente, a Peppino's Pizza também é exemplo em limpeza e higiene, com padrões dignos de 5 estrelas e a presença de um total de 0 ratos, baratas, ratos, micróbios, ratos, dinossauros e ratos, PRINCIPALMETE ratos.</p>
+        <p>Agrademos desde já pela preferência! Esperamos, sinceramente, que você também tenha uma incrível experiência conosco!</p>
+        <p>P.S. Nós NÃO temos ratos! Principalmente ratos gigantes, afinal não existem ratos gigantes! Se alguém disser o contrário, é mentira!</p>
+    </aside>
+
+    <footer>
+        <p>©1995-2026 Peppino's Pizza. Todos os direitos reservados.</p>
+    </footer>
+</body>
+<script>
+    // Configuração do servidor (fácil de entender para iniciantes)
+        const enderecoServidor = 'localhost';
+        const porta = '3001';
+
+        // Função para enviar mensagem via POST
+        async function enviarMensagem() {
+            // 1. Pegar o que o usuário digitou
+            const mensagem = document.getElementById('inputMensagem').value.trim();
+            
+            // 2. Verificar se não está vazio
+            if (!mensagem) {
+                document.getElementById('resultadoMensagem').innerHTML = '<div class="erro">Não envie mensagens em branco!</div>';
+                return;
+            }
+
+            // 3. Montar o pacote (JSON) que será enviado
+            const bilheteJSON = {
+                mensagem: mensagem  // O campo "mensagem" é o que o servidor espera
+            };
+
+            try {
+                // 4. Enviar o bilhete para Gustavo usando POST
+                const resposta = await fetch(`http://${enderecoServidor}:${porta}/api/mensagens`, {
+                    method: 'POST',              // Método POST (enviar dados)
+                    headers: {
+                        'Content-Type': 'application/json',  // Diz que estamos enviando JSON
+                    },
+                    body: JSON.stringify(bilheteJSON)       // Converte o objeto para texto JSON
+                });
+                
+                // 5. Converter a resposta de Gustavo para JSON
+                const dados = await resposta.json();
+
+                // 6. Mostrar a resposta na tela
+                if (dados.status === "sucesso") {
+                    // Formata a resposta para mostrar quebras de linha
+                    const mensagemFormatada = dados.mensagem.replace(/\n/g, '<br>');
+                    document.getElementById('resultadoMensagem').innerHTML = `
+                        <div class="sucesso">
+                            <strong>Gustavo respondeu: </strong><br>
+                            ${mensagemFormatada}
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('resultadoMensagem').innerHTML = `<div class="erro">Erro: ${dados.mensagem}</div>`;
+                }
+                
+                // 7. Limpar o campo de entrada
+                document.getElementById('inputMensagem').value = '';
+                
+            } catch (erro) {
+                // 8. Se algo deu errado na comunicação
+                console.error('Erro:', erro);
+                document.getElementById('resultadoMensagem').innerHTML = '<div class="erro">O Noise interceptou Peppino! Erro de conexão com Gustavo.</div>';
+            }
+        }
+
+        // Permitir enviar pressionando Enter
+        document.getElementById('inputMensagem').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                enviarMensagem();
+            }
+        });
+</script>
+</html>
