@@ -47,86 +47,6 @@ app.post('/api/mensagens', async (req, res) => {
             });
         }
 
-        // Se for "pepperoni"
-        else if (mensagemRecebida === "pepperoni") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Molho, mussarela e rodelas de pepperoni levemente picante"
-            });
-        }
-
-        // Se for "marguerita"
-        else if (mensagemRecebida === "marguerita") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Mussarela, rodelas de tomate fresco e manjericão"
-            });
-        }
-
-        // Se for "calabresa"
-        else if (mensagemRecebida === "calabresa") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Molho, mussarela, linguiça de calabresa fatiada e cebola"
-            });
-        }
-
-        // Se for "mussarela"
-        else if (mensagemRecebida === "mussarela") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Molho, mussarela, orégano"
-            });
-        }
-
-        // Se for "frango com catupiry"
-        else if (mensagemRecebida === "frango com catupiry") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Frango desfiado, catupiry"
-            });
-        }
-
-        // Se for "portuguesa"
-        else if (mensagemRecebida === "portuguesa") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Mussarela, presunto, ovo cozido, cebola, pimentão e azeitona"
-            });
-        }
-
-        // Se for "quatro queijos"
-        else if (mensagemRecebida === "quatro queijos") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Mussarela, parmesão, provolone, catupiry"
-            });
-        }
-
-        // Se for "napolitana"
-        else if (mensagemRecebida === "napolitana") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Molho, queijo parmesão ralado, tomate, anchova"
-            });
-        }
-
-        // Se for "cogumelo"
-        else if (mensagemRecebida === "cogumelo") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Mussarela, champignon"
-            });
-        }
-
-        // Se for "abacaxi"
-        else if (mensagemRecebida === "abacaxi") {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Mussarela, abacaxi"
-            });
-        }
-
         // Se for "situacao" - consulta o estoque e retorna o que precisa ser reposto
         else if (mensagemRecebida === "situacao") {
             try {
@@ -176,25 +96,35 @@ app.post('/api/mensagens', async (req, res) => {
             }
         }
 
-        // Qualquer outra palavra
-        else {
-            return res.status(200).json({
-                status: "sucesso",
-                mensagem: "Mensagem não entendida"
+        // Se for algum sabor de pizza
+        else if (mensagemRecebida === "pepperoni" || mensagemRecebida === "marguerita" || mensagemRecebida === "calabresa" || mensagemRecebida === "mussarela" || mensagemRecebida === "frango com catupiry" || mensagemRecebida === "portuguesa" || mensagemRecebida === "quatro queijos" || mensagemRecebida === "napolitana" || mensagemRecebida === "cogumelo" || mensagemRecebida === "abacaxi") {
+        
+        const query = 'SELECT I.nomes_ingredientes FROM public.pizza P, public.ingredientes I, public.pizza_ingredientes PI WHERE PI.id_pizza = P.id_pizza AND   PI.id_ingredientes = I.id_ingredientes AND   P.nome_pizza = $1';
+        const result = await pool.query(query, [mensagem]);
+        
+        if (result.rows.length === 0) {
+            return res.status(404).json({ 
+                sucesso: false, 
+                mensagem: 'Sabor de pizza não encontrado' 
             });
         }
-
-    } catch (error) {
+        
+        res.json({ 
+            sucesso: true, 
+            pessoa: result.rows[0] 
+        });
+    }
+} catch (error) {
         console.error('Erro ao processar mensagem:', error);
         res.status(500).json({ status: "erro", mensagem: 'Erro interno' });
-    }
-});
+}
+})
 
 app.listen(port, '0.0.0.0', () => {
-    console.log(`Servidorina atenta na porta ${port}`);
+    console.log(`Gustavo atento na porta ${port}`);
     console.log(`Rota disponível:`);
     console.log(`  POST http://localhost:${port}/api/mensagens - Enviar Bilhetes`);
-    console.log(`\nMensagens disponíveis (possíveis)`);
+    console.log(`Mensagens disponíveis (possíveis)`);
     console.log(`  "gustavo" -> Resposta de saudação`);
     console.log(`  "situacao" -> Consulta de reposição de estoque`);
     console.log(`  "pepperoni" -> Descrição da pizza Pepperoni`);
@@ -208,4 +138,4 @@ app.listen(port, '0.0.0.0', () => {
     console.log(`  "cogumelo" -> Descrição da pizza Cogumelo`);
     console.log(`  "abacaxi" -> Descrição da pizza Abacaxi`);
     console.log(`  (outras)   -> Mensagem não entendida`);
-});
+})

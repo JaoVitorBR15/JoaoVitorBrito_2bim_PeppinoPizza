@@ -27,16 +27,16 @@ CREATE TABLE public.pizza_ingredientes(
 );
 
 INSERT INTO public.pizza(nome_pizza, quantidade_pizza, quantidade_minima_pizza, quantidade_maxima_pizza)
-VALUES  ('Pepperoni', 5, 3, 10),
-		('Marguerita', 3, 2, 10),
-		('Calabresa', 4, 3, 10),
-		('Mussarela', 5, 3, 10),
-		('Frango com Catupiry', 4, 3, 10),
-		('Portuguesa', 6, 2, 10),
-		('Quatro Queijos', 3, 3, 10),
-		('Napolitana', 4, 3, 10),
-		('Cogumelo', 5, 2, 10),
-		('Abacaxi', 1, 1, 2);
+VALUES  ('pepperoni', 5, 3, 10),
+		('marguerita', 3, 2, 10),
+		('calabresa', 4, 3, 10),
+		('mussarela', 5, 3, 10),
+		('frango com catupiry', 4, 3, 10),
+		('portuguesa', 6, 2, 10),
+		('quatro queijos', 3, 3, 10),
+		('napolitana', 4, 3, 10),
+		('cogumelo', 5, 2, 10),
+		('abacaxi', 1, 1, 2);
 
 INSERT INTO public.ingredientes(nomes_ingredientes)
 VALUES  ('Molho, mussarela e rodelas de pepperoni levemente picante'),
