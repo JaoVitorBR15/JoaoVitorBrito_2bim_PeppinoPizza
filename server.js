@@ -96,28 +96,37 @@ app.post('/api/mensagens', async (req, res) => {
             }
         }
 
+        //
+
+
         // Se for algum sabor de pizza
-        else if (mensagemRecebida === "pepperoni" || mensagemRecebida === "marguerita" || mensagemRecebida === "calabresa" || mensagemRecebida === "mussarela" || mensagemRecebida === "frango com catupiry" || mensagemRecebida === "portuguesa" || mensagemRecebida === "quatro queijos" || mensagemRecebida === "napolitana" || mensagemRecebida === "cogumelo" || mensagemRecebida === "abacaxi") {
-        
-        const query = 'SELECT I.nomes_ingredientes FROM public.pizza P, public.ingredientes I, public.pizza_ingredientes PI WHERE PI.id_pizza = P.id_pizza AND   PI.id_ingredientes = I.id_ingredientes AND   P.nome_pizza = $1';
-        const result = await pool.query(query, [mensagem]);
-        
-        if (result.rows.length === 0) {
-            return res.status(404).json({ 
-                sucesso: false, 
-                mensagem: 'Sabor de pizza não encontrado' 
+        else {
+
+
+            // if (mensagemRecebida === "pepperoni" || mensagemRecebida === "marguerita" || mensagemRecebida === "calabresa" || mensagemRecebida === "mussarela" || mensagemRecebida === "frango com catupiry" || mensagemRecebida === "portuguesa" || mensagemRecebida === "quatro queijos" || mensagemRecebida === "napolitana" || mensagemRecebida === "cogumelo" || mensagemRecebida === "abacaxi") {
+
+            const query = 'SELECT I.nomes_ingredientes FROM public.pizza P, public.ingredientes I, public.pizza_ingredientes PI WHERE PI.id_pizza = P.id_pizza AND   PI.id_ingredientes = I.id_ingredientes AND   P.nome_pizza = $1';
+
+            console.log(`Consulta SQL: ${query} - Parâmetro: ${mensagemRecebida}`);
+
+            const result = await pool.query(query, [mensagemRecebida]);
+
+            if (result.rows.length === 0) {
+                return res.status(404).json({
+                    sucesso: false,
+                    mensagem: 'Sabor de pizza não encontrado'
+                });
+            }
+            console.log(`Resultado da consulta: ${JSON.stringify(result.rows[0])}`); //só para conferir se o sql deu certo
+            res.json({
+                sucesso: true,
+                nomes_ingredientes: result.rows[0] //mudei aqui, estava errado o nome da variável.
             });
         }
-        
-        res.json({ 
-            sucesso: true, 
-            pessoa: result.rows[0] 
-        });
-    }
-} catch (error) {
+    } catch (error) {
         console.error('Erro ao processar mensagem:', error);
         res.status(500).json({ status: "erro", mensagem: 'Erro interno' });
-}
+    }
 })
 
 app.listen(port, '0.0.0.0', () => {
