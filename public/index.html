@@ -98,6 +98,13 @@
                 // 5. Converter a resposta de Gustavo para JSON
                 const dados = await resposta.json();
 
+                alert(`Resposta do servidor: ${JSON.stringify(dados)}`); // Mostra a resposta em um alerta
+                //atenção nesse ponto, pois os dados retornados do servidor podem não estar no formato esperado, então é bom verificar o que está sendo retornado. Os mesmos atributos que o servidor envia devem ser os mesmos que o cliente espera receber, caso contrário, o código do cliente pode quebrar.
+                //sempre olhar no servidor o que está sendo retornado, e se necessário, ajustar o código para lidar com isso.
+                //tem que haver correspondência nos nomes das variáveis entre o que o servidor envia e o que o cliente espera receber.
+
+
+                //deixei errado daqui para frente, para você procurar
                 // 6. Mostrar a resposta na tela
                 if (dados.status === "sucesso") {
                     // Formata a resposta para mostrar quebras de linha
